@@ -15,7 +15,12 @@ namespace GherghelAnamariaLab7
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
    
-            builder.Services.AddSingleton<ShoppingListDatabase>();
+            builder.Services.AddSingleton(new HttpClient
+{
+    BaseAddress = new Uri(Constants.BaseAddress)
+});
+
+builder.Services.AddSingleton<IShopListService, RestShopListService>();
             builder.Services.AddSingleton<ListEntryPage>();
             builder.Services.AddTransient<ListPage>();
 #if DEBUG

@@ -1,4 +1,5 @@
 ﻿using SQLite;
+
 namespace GherghelAnamariaLab7.Models;
 
 public class ShopList
@@ -10,5 +11,6 @@ public class ShopList
     public string Description { get; set; } = string.Empty;
 
     public decimal Budget { get; set; }
+
     public DateTime Date { get; set; }
 }

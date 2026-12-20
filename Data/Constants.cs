@@ -1,17 +1,9 @@
-﻿
-using SQLite;
-
-namespace GherghelAnamariaLab7.Data;
+﻿namespace GherghelAnamariaLab7.Data;
 
 public static class Constants
 {
-    public const string DatabaseFilename = "ShoppingList.db3";
-
-    public const SQLiteOpenFlags Flags =
-        SQLiteOpenFlags.ReadWrite |
-        SQLiteOpenFlags.Create |
-        SQLiteOpenFlags.SharedCache;
-
-    public static string DatabasePath =>
-        Path.Combine(FileSystem.AppDataDirectory, DatabaseFilename);
+    public static string BaseAddress =
+        DeviceInfo.Platform == DevicePlatform.Android
+            ? "http://10.0.2.2:5003/"
+            : "http://localhost:5003/";
 }

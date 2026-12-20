@@ -6,23 +6,57 @@ namespace GherghelAnamariaLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    async void OnSearchTextChanged(object sender, TextChangedEventArgs e)
-    {
-        collectionView.ItemsSource =
-            await database.SearchShopListsAsync(e.NewTextValue ?? string.Empty);
-    }
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        collectionView.ItemsSource = await database.GetShopListsAsync();
+
+        try
+        {
+            collectionView.ItemsSource = await service.GetShopListsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            await DisplayAlertAsync(
+                "Eroare",
+                "Nu se poate conecta la server. Verificați dacă ShoppingListAPI rulează.",
+                "OK");
+
+            collectionView.ItemsSource = new List<ShopList>();
+        }
+    }
+
+    async void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+    {
+        try
+        {
+            var lists = await service.GetShopListsAsync();
+
+            if (!string.IsNullOrWhiteSpace(e.NewTextValue))
+            {
+                lists = lists
+                    .Where(s => s.Description.Contains(
+                        e.NewTextValue,
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            collectionView.ItemsSource = lists;
+        }
+        catch (HttpRequestException)
+        {
+            await DisplayAlertAsync(
+                "Eroare",
+                "Nu se poate conecta la server.",
+                "OK");
+        }
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
