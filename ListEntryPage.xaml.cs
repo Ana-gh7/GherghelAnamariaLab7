@@ -12,47 +12,57 @@ public partial class ListEntryPage : ContentPage
     {
         InitializeComponent();
         this.service = service;
+
+        refreshView.Command = new Command(async () =>
+        {
+            await LoadShopListsAsync();
+        });
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await LoadShopListsAsync();
+    }
 
+    private async Task LoadShopListsAsync()
+    {
         try
         {
             collectionView.ItemsSource = await service.GetShopListsAsync();
         }
         catch (HttpRequestException)
         {
-            await DisplayAlertAsync(
+            await DisplayAlert(
                 "Eroare",
                 "Nu se poate conecta la server. Verificați dacă ShoppingListAPI rulează.",
                 "OK");
 
             collectionView.ItemsSource = new List<ShopList>();
         }
+        finally
+        {
+            refreshView.IsRefreshing = false;
+        }
     }
 
-    async void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
         try
         {
-            var lists = await service.GetShopListsAsync();
-
-            if (!string.IsNullOrWhiteSpace(e.NewTextValue))
+            if (string.IsNullOrWhiteSpace(e.NewTextValue))
             {
-                lists = lists
-                    .Where(s => s.Description.Contains(
-                        e.NewTextValue,
-                        StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                collectionView.ItemsSource = await service.GetShopListsAsync();
             }
-
-            collectionView.ItemsSource = lists;
+            else
+            {
+                collectionView.ItemsSource =
+                    await service.SearchShopListsAsync(e.NewTextValue);
+            }
         }
         catch (HttpRequestException)
         {
-            await DisplayAlertAsync(
+            await DisplayAlert(
                 "Eroare",
                 "Nu se poate conecta la server.",
                 "OK");
@@ -61,10 +71,11 @@ public partial class ListEntryPage : ContentPage
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(ListPage), new Dictionary<string, object>
-        {
-            ["ShopList"] = new ShopList()
-        });
+        await Shell.Current.GoToAsync(nameof(ListPage),
+            new Dictionary<string, object>
+            {
+                ["ShopList"] = new ShopList()
+            });
     }
 
     async void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -74,9 +85,10 @@ public partial class ListEntryPage : ContentPage
 
         collectionView.SelectedItem = null;
 
-        await Shell.Current.GoToAsync(nameof(ListPage), new Dictionary<string, object>
-        {
-            ["ShopList"] = slist
-        });
+        await Shell.Current.GoToAsync(nameof(ListPage),
+            new Dictionary<string, object>
+            {
+                ["ShopList"] = slist
+            });
     }
 }

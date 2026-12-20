@@ -20,6 +20,14 @@ public class RestShopListService : IShopListService
             ?? [];
     }
 
+    // GET - Cautam liste dupa descriere
+    public async Task<List<ShopList>> SearchShopListsAsync(string text)
+    {
+        return await client.GetFromJsonAsync<List<ShopList>>(
+            $"api/shoplists/search?text={Uri.EscapeDataString(text)}")
+            ?? [];
+    }
+
     // POST sau PUT - Salvam lista
     public async Task SaveShopListAsync(ShopList slist)
     {
